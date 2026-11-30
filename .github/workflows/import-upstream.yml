@@ -18,17 +18,19 @@ jobs:
 
       - name: Fetch upstream and apply patch
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           curl -fsSL "https://aka.doubaocdn.com/s/fc9Dj6mA0q" -o /tmp/cctvdl-web.patch
+          wc -c /tmp/cctvdl-web.patch
           git clone --depth 1 https://github.com/POI-WX/cctvdl.git /tmp/upstream
           cd /tmp/upstream
           git apply --verbose /tmp/cctvdl-web.patch
-          rsync -a --delete --exclude=.git /tmp/upstream/ "$GITHUB_WORKSPACE/repo/"
+          find "$GITHUB_WORKSPACE/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/upstream/. "$GITHUB_WORKSPACE/repo/"
 
       - name: Commit and push
         working-directory: repo
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
