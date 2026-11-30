@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+node_modules
+out
+dist-electron
+test-results
+coverage
+.vscode
+.idea
+tests
+docs
+*.md
+!DOCKER.md
+Dockerfile
+docker-compose.yml
+.dockerignore

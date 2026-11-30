@@ -1,0 +1,28 @@
+services:
+  cctvdl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # 国内网络取消下面两行注释可加速依赖安装
+      # args:
+        # NPM_REGISTRY: https://registry.npmmirror.com
+    image: cctvdl-web:latest
+    container_name: cctvdl-web
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # 视频与封面保存到 /downloads，设置/队列/历史保存在 /data
+      TZ: Asia/Shanghai
+    volumes:
+      - ./downloads:/downloads
+      - ./data:/data
+    # 容器内以 uid/gid 1000 运行；宿主机目录需要可写：
+    #   sudo chown -R 1000:1000 ./downloads ./data
+    # 若宿主机目录属于其他用户，可改成 user: "你的uid:你的gid"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
