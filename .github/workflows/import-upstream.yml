@@ -6,11 +6,14 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   import:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,6 +21,8 @@ jobs:
 
       - name: Fetch upstream and apply patch
         run: |
+          exec > >(tee /tmp/import.log) 2>&1
+          trap 'status=$?; gh issue create --title "import failed: $status" --body "$(tail -c 5000 /tmp/import.log)" || true' ERR
           set -euxo pipefail
           curl -fsSL "https://aka.doubaocdn.com/s/fc9Dj6mA0q" -o /tmp/cctvdl-web.patch
           wc -c /tmp/cctvdl-web.patch
