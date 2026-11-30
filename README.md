@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/hbxdss/cctvdl-web"><img src="https://img.shields.io/badge/GitHub-cctvdl--web-181717?logo=github" alt="GitHub"></a>
+  <a href="https://gitee.com/hbxdss/cctvdl-web"><img src="https://img.shields.io/badge/Gitee-cctvdl--web-C71D23?logo=gitee" alt="Gitee"></a>
   <a href="https://hub.docker.com/r/hbxdss/cctvdl-web"><img src="https://img.shields.io/badge/Docker%20Hub-hbxdss%2Fcctvdl--web-2496ED?logo=docker" alt="Docker Hub"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Platform-Docker%20%7C%20Web%20%7C%20Mobile-green.svg" alt="Platform">
@@ -24,6 +25,7 @@
 ```bash
 git clone https://github.com/hbxdss/cctvdl-web.git
 cd cctvdl-web
+# Gitee 同步仓库：git clone https://gitee.com/hbxdss/cctvdl-web.git
 
 mkdir -p downloads data
 sudo chown -R 1000:1000 downloads data   # 容器内以 uid/gid 1000 运行
