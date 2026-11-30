@@ -1,47 +1,37 @@
-name: Import cctvdl source
+name: Import cctvdl-web source
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   import:
-    if: github.actor != 'github-actions[bot]'
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip import]')
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: repo
-
-      - name: Fetch upstream and apply patch
+      - name: Download source snapshot from Docker Hub
         run: |
-          exec > >(tee /tmp/import.log) 2>&1
-          trap 'status=$?; gh issue create --title "import failed: $status" --body "$(tail -c 5000 /tmp/import.log)" || true' ERR
-          set -euxo pipefail
-          curl -fsSL --max-time 30 "https://dpaste.org/YEjNK/raw/" -o /tmp/p1
-          curl -fsSL --max-time 30 "https://dpaste.org/eq7CN/raw/" -o /tmp/p2
-          cat /tmp/p1 /tmp/p2 > /tmp/cctvdl-web.patch
-          test "$(wc -c < /tmp/cctvdl-web.patch)" -eq 109527
-          git clone --depth 1 https://github.com/POI-WX/cctvdl.git /tmp/upstream
-          cd /tmp/upstream
-          git apply --verbose /tmp/cctvdl-web.patch
-          rm -rf /tmp/upstream/.git
-          find "$GITHUB_WORKSPACE/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a /tmp/upstream/. "$GITHUB_WORKSPACE/repo/"
-
+          set -euo pipefail
+          TOKEN=$(curl -fsSL "https://auth.docker.io/token?service=registry.docker.io&scope=repository:hbxdss/cctvdl-src:pull" | jq -r .token)
+          DIGEST=$(curl -fsSL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.docker.distribution.manifest.v2+json" "https://registry-1.docker.io/v2/hbxdss/cctvdl-src/manifests/latest" | jq -r '.layers[0].digest')
+          curl -fsSL -H "Authorization: Bearer $TOKEN" "https://registry-1.docker.io/v2/hbxdss/cctvdl-src/blobs/$DIGEST" -o /tmp/src.tar.gz
+          mkdir -p /tmp/src
+          tar xzf /tmp/src.tar.gz -C /tmp/src
+          rsync -a /tmp/src/ ./
       - name: Commit and push
-        working-directory: repo
         run: |
-          set -euxo pipefail
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "import: cctvdl-web source [skip ci]"
-          git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Import cctvdl-web source [skip import]"
+          git push
