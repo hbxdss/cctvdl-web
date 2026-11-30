@@ -25,8 +25,10 @@ jobs:
           exec > >(tee /tmp/import.log) 2>&1
           trap 'status=$?; gh issue create --title "import failed: $status" --body "$(tail -c 5000 /tmp/import.log)" || true' ERR
           set -euxo pipefail
-          curl -fsSL --max-time 30 "https://aka.doubaocdn.com/s/fc9Dj6mA0q" -o /tmp/cctvdl-web.patch
-          wc -c /tmp/cctvdl-web.patch
+          curl -fsSL --max-time 30 "https://dpaste.org/YEjNK/raw/" -o /tmp/p1
+          curl -fsSL --max-time 30 "https://dpaste.org/eq7CN/raw/" -o /tmp/p2
+          cat /tmp/p1 /tmp/p2 > /tmp/cctvdl-web.patch
+          test "$(wc -c < /tmp/cctvdl-web.patch)" -eq 109527
           git clone --depth 1 https://github.com/POI-WX/cctvdl.git /tmp/upstream
           cd /tmp/upstream
           git apply --verbose /tmp/cctvdl-web.patch
