@@ -2,7 +2,7 @@
 
 央视视频下载器的 Docker / Web 版：在浏览器里粘贴栏目、专辑或视频链接，挑选内容后加入队列，解析、分片下载、解密与 ffmpeg 合并全部在容器内完成。
 
-这是 [POI-WX/cctvdl](https://github.com/POI-WX/cctvdl) 的 Web 分支，下载行为与桌面版一致，并针对手机浏览器做了适配。源码与说明：<https://github.com/hbxdss/cctvdl-web>。
+这是 [POI-WX/cctvdl](https://github.com/POI-WX/cctvdl) 的 Web 分支，下载行为与桌面版一致，并针对手机浏览器做了适配。源码与说明：[GitHub](https://github.com/hbxdss/cctvdl-web) ｜ [Gitee](https://gitee.com/hbxdss/cctvdl-web)。
 
 ## 启动
 
