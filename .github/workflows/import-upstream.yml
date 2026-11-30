@@ -12,6 +12,7 @@ jobs:
   import:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -24,11 +25,12 @@ jobs:
           exec > >(tee /tmp/import.log) 2>&1
           trap 'status=$?; gh issue create --title "import failed: $status" --body "$(tail -c 5000 /tmp/import.log)" || true' ERR
           set -euxo pipefail
-          curl -fsSL "https://aka.doubaocdn.com/s/fc9Dj6mA0q" -o /tmp/cctvdl-web.patch
+          curl -fsSL --max-time 30 "https://aka.doubaocdn.com/s/fc9Dj6mA0q" -o /tmp/cctvdl-web.patch
           wc -c /tmp/cctvdl-web.patch
           git clone --depth 1 https://github.com/POI-WX/cctvdl.git /tmp/upstream
           cd /tmp/upstream
           git apply --verbose /tmp/cctvdl-web.patch
+          rm -rf /tmp/upstream/.git
           find "$GITHUB_WORKSPACE/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -a /tmp/upstream/. "$GITHUB_WORKSPACE/repo/"
 
