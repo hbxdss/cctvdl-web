@@ -1,0 +1,59 @@
+name: Release Docker image archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pull image and export archive
+        run: |
+          set -euo pipefail
+          docker pull hbxdss/cctvdl-web:0.6.6
+          docker save hbxdss/cctvdl-web:0.6.6 | gzip -6 > cctvdl-web-0.6.6.tar.gz
+          ls -lh cctvdl-web-0.6.6.tar.gz
+          sha256sum cctvdl-web-0.6.6.tar.gz | tee cctvdl-web-0.6.6.tar.gz.sha256
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NOTES=$(cat <<'EOF'
+          cctvdl Web 版 Docker 镜像归档（linux/amd64）。
+
+          - 镜像：`hbxdss/cctvdl-web:0.6.6`（同时打有 `latest` 标签）
+          - 归档：`cctvdl-web-0.6.6.tar.gz`
+          - 大小：约 240 MB
+          - SHA256：`5d6aa02fed6430821105f2fa51f5cff3961494172735beb1d1c20b321a30e9d8`
+
+          使用方式：
+
+          ```bash
+          docker load -i cctvdl-web-0.6.6.tar.gz
+          docker run -d --name cctvdl-web -p 8099:8099 -v cctvdl-downloads:/downloads hbxdss/cctvdl-web:0.6.6
+          ```
+
+          也可以直接 `docker pull hbxdss/cctvdl-web:0.6.6` 从 Docker Hub 拉取。
+          EOF
+          )
+          if gh release view v0.6.6 >/dev/null 2>&1; then
+            gh release upload v0.6.6 cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 --clobber
+          else
+            gh release create v0.6.6 cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 \
+              --target main \
+              --title 'cctvdl-web 0.6.6' \
+              --notes "$NOTES"
+          fi
