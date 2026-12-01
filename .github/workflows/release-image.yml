@@ -23,21 +23,22 @@ jobs:
           set -euo pipefail
           docker pull hbxdss/cctvdl-web:0.6.6
           docker save hbxdss/cctvdl-web:0.6.6 | gzip -6 > cctvdl-web-0.6.6.tar.gz
-          ls -lh cctvdl-web-0.6.6.tar.gz
           sha256sum cctvdl-web-0.6.6.tar.gz | tee cctvdl-web-0.6.6.tar.gz.sha256
+          ls -lh cctvdl-web-0.6.6.tar.gz
 
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          NOTES=$(cat <<'EOF'
+          SHA=$(awk '{print $1}' cctvdl-web-0.6.6.tar.gz.sha256)
+          cat > release-notes.md <<'EOF'
           cctvdl Web 版 Docker 镜像归档（linux/amd64）。
 
           - 镜像：`hbxdss/cctvdl-web:0.6.6`（同时打有 `latest` 标签）
           - 归档：`cctvdl-web-0.6.6.tar.gz`
           - 大小：约 240 MB
-          - SHA256：`5d6aa02fed6430821105f2fa51f5cff3961494172735beb1d1c20b321a30e9d8`
+          - SHA256：`__SHA__`
 
           使用方式：
 
@@ -48,12 +49,14 @@ jobs:
 
           也可以直接 `docker pull hbxdss/cctvdl-web:0.6.6` 从 Docker Hub 拉取。
           EOF
-          )
+          sed -i "s/__SHA__/$SHA/" release-notes.md
           if gh release view v0.6.6 >/dev/null 2>&1; then
             gh release upload v0.6.6 cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 --clobber
+            gh release edit v0.6.6 --title 'cctvdl-web 0.6.6' --notes-file release-notes.md
           else
-            gh release create v0.6.6 cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 \
+            gh release create v0.6.6 \
+              cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 \
               --target main \
               --title 'cctvdl-web 0.6.6' \
-              --notes "$NOTES"
+              --notes-file release-notes.md
           fi
