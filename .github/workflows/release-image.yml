@@ -21,42 +21,50 @@ jobs:
       - name: Pull image and export archive
         run: |
           set -euo pipefail
-          docker pull hbxdss/cctvdl-web:0.6.6
-          docker save hbxdss/cctvdl-web:0.6.6 | gzip -6 > cctvdl-web-0.6.6.tar.gz
-          sha256sum cctvdl-web-0.6.6.tar.gz | tee cctvdl-web-0.6.6.tar.gz.sha256
-          ls -lh cctvdl-web-0.6.6.tar.gz
+          docker pull hbxdss/cctvdl-web:0.6.7
+          docker save hbxdss/cctvdl-web:0.6.7 | gzip -6 > cctvdl-web-0.6.7.tar.gz
+          sha256sum cctvdl-web-0.6.7.tar.gz | tee cctvdl-web-0.6.7.tar.gz.sha256
+          ls -lh cctvdl-web-0.6.7.tar.gz
 
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          SHA=$(awk '{print $1}' cctvdl-web-0.6.6.tar.gz.sha256)
+          SHA=$(awk '{print $1}' cctvdl-web-0.6.7.tar.gz.sha256)
           cat > release-notes.md <<'EOF'
           cctvdl Web 版 Docker 镜像归档（linux/amd64）。
 
-          - 镜像：`hbxdss/cctvdl-web:0.6.6`（同时打有 `latest` 标签）
-          - 归档：`cctvdl-web-0.6.6.tar.gz`
+          - 镜像：`hbxdss/cctvdl-web:0.6.7`（同时打有 `latest` 标签）
+          - 归档：`cctvdl-web-0.6.7.tar.gz`
           - 大小：约 240 MB
           - SHA256：`__SHA__`
+
+          本版新增：
+
+          - 可选访问密码：设置 `CCTVDL_PASSWORD` 后启用登录，不设置则保持免登录。
+          - 登录失败自动封禁 IP：默认 15 分钟内输错 5 次，封禁 30 分钟，状态持久化。
 
           使用方式：
 
           ```bash
-          docker load -i cctvdl-web-0.6.6.tar.gz
-          docker run -d --name cctvdl-web -p 8099:8099 -v cctvdl-downloads:/downloads hbxdss/cctvdl-web:0.6.6
+          docker load -i cctvdl-web-0.6.7.tar.gz
+          docker run -d --name cctvdl-web -p 8099:8099 \
+            -e CCTVDL_PASSWORD='<your-password>' \
+            -v cctvdl-downloads:/downloads \
+            hbxdss/cctvdl-web:0.6.7
           ```
 
-          也可以直接 `docker pull hbxdss/cctvdl-web:0.6.6` 从 Docker Hub 拉取。
+          不需要密码时去掉 `-e CCTVDL_PASSWORD` 即可。也可以直接 `docker pull hbxdss/cctvdl-web:0.6.7` 从 Docker Hub 拉取。
           EOF
           sed -i "s/__SHA__/$SHA/" release-notes.md
-          if gh release view v0.6.6 >/dev/null 2>&1; then
-            gh release upload v0.6.6 cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 --clobber
-            gh release edit v0.6.6 --title 'cctvdl-web 0.6.6' --notes-file release-notes.md
+          if gh release view v0.6.7 >/dev/null 2>&1; then
+            gh release upload v0.6.7 cctvdl-web-0.6.7.tar.gz cctvdl-web-0.6.7.tar.gz.sha256 --clobber
+            gh release edit v0.6.7 --title 'cctvdl-web 0.6.7' --notes-file release-notes.md
           else
-            gh release create v0.6.6 \
-              cctvdl-web-0.6.6.tar.gz cctvdl-web-0.6.6.tar.gz.sha256 \
+            gh release create v0.6.7 \
+              cctvdl-web-0.6.7.tar.gz cctvdl-web-0.6.7.tar.gz.sha256 \
               --target main \
-              --title 'cctvdl-web 0.6.6' \
+              --title 'cctvdl-web 0.6.7' \
               --notes-file release-notes.md
           fi
